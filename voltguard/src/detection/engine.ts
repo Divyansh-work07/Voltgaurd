@@ -228,7 +228,9 @@ export class DetectionEngine {
       // ==========================================
 
       // PR-01: Pump Affinity & Flow Discrepancy
-      const pr01 = activeRules.find(r => r.code) === 'PR-01' && r.enabled);
+      const pr01 = activeRules.find(
+  r => r.code === 'PR-01' && r.enabled
+);
       if (pr01 && (asset.type === 'PUMP' || asset.id === 'PUMP_01' || asset.id === 'PUMP_02')) {
         const expectedFlow = PhysicsEngine.calculateExpectedPumpFlow(t.speed, t.pressure, asset.nominalSpecs.nominalRpm, asset.nominalSpecs.nominalFlow);
         const diff = Math.abs(t.flowRate - expectedFlow);
@@ -254,9 +256,11 @@ export class DetectionEngine {
           });
         }
       }
-
+          const pr02 = activeRules.find(
+      r => r.code === 'PR-02' && r.enabled
+    );
       // PR-02: Vessel Hydrostatic Overpressure Hazard
-      const pr02 = activeRules.find(r => r.code) === 'PR-02' && r.enabled);
+      
       if (pr02 && (asset.type === 'TANK' || t.pressure > 80)) {
         if (t.pressure > pr02.thresholdValue) {
           const risk = Math.min(100, Math.round(70 + (t.pressure - pr02.thresholdValue) * 1.5));
@@ -283,7 +287,7 @@ export class DetectionEngine {
       }
 
       // PR-03: Harmonic Mechanical Vibration Anomaly
-      const pr03 = activeRules.find(r => r.code) === 'PR-03' && r.enabled);
+      const pr03 = activeRules.find(r => r.code === 'PR-03' && r.enabled)
       if (pr03 && (asset.type === 'PUMP' || asset.type === 'TURBINE')) {
         const vibEvaluation = PhysicsEngine.evaluateVibrationSeverity(t.vibration);
         if (t.vibration > pr03.thresholdValue) {
@@ -311,7 +315,7 @@ export class DetectionEngine {
       }
 
       // PR-04: Valve Actuator Position Divergence
-      const pr04 = activeRules.find(r => r.code) === 'PR-04' && r.enabled);
+      const pr04 = activeRules.find(r => r.code === 'PR-04' && r.enabled);
       if (pr04 && asset.type === 'VALVE') {
         const tracking = PhysicsEngine.calculateValveTrackingError(t.valveCommanded, t.valvePosition);
         if (tracking.isDiscrepancy) {
@@ -339,7 +343,7 @@ export class DetectionEngine {
       }
 
       // PR-05: Motor Thermal Overheat
-      const pr05 = activeRules.find(r => r.code) === 'PR-05' && r.enabled);
+      const pr05 = activeRules.find(r => r.code === 'PR-05' && r.enabled);
       if (pr05 && t.temperature > pr05.thresholdValue) {
         const risk = Math.min(100, Math.round(50 + (t.temperature - pr05.thresholdValue) * 2));
         assetPhysicsRisk = Math.max(assetPhysicsRisk, risk);
@@ -364,7 +368,7 @@ export class DetectionEngine {
       }
 
       // PR-06: Sensor Cross-Validation (FDI)
-      const pr06 = activeRules.find(r => r.code) === 'PR-06' && r.enabled);
+      const pr06 = activeRules.find(r => r.code === 'PR-06' && r.enabled);
       if (pr06 && asset.type === 'PUMP') {
         const consistency = PhysicsEngine.evaluateSensorConsistency(t.speed, t.valvePosition, t.pressure, t.flowRate);
         if (!consistency.isConsistent) {
@@ -395,7 +399,7 @@ export class DetectionEngine {
       // ==========================================
 
       // CR-01: Unauthorized PLC Write
-      const cr01 = activeRules.find(r => r.code) === 'CR-01' && r.enabled);
+      const cr01 = activeRules.find(r => r.code === 'CR-01' && r.enabled);
       if (cr01 && t.unauthorizedCommands > 0) {
         assetCyberRisk = Math.max(assetCyberRisk, 85);
         events.push({
@@ -419,7 +423,7 @@ export class DetectionEngine {
       }
 
       // CR-02: Rogue PLC Mode Transition
-      const cr02 = activeRules.find(r => r.code) === 'CR-02' && r.enabled);
+      const cr02 = activeRules.find(r => r.code === 'CR-02' && r.enabled);
       if (cr02 && (asset.type === 'PLC' && t.plcCycleTime > 35)) {
         assetCyberRisk = Math.max(assetCyberRisk, 82);
         events.push({
@@ -443,7 +447,7 @@ export class DetectionEngine {
       }
 
       // CR-03: Industrial Ethernet Packet Rate Surge
-      const cr03 = activeRules.find(r => r.code) === 'CR-03' && r.enabled);
+      const cr03 = activeRules.find(r => r.code === 'CR-03' && r.enabled);
       if (cr03 && t.networkPacketRate > cr03.thresholdValue) {
         const risk = Math.min(100, Math.round(60 + (t.networkPacketRate - cr03.thresholdValue) / 100));
         assetCyberRisk = Math.max(assetCyberRisk, risk);
@@ -468,7 +472,7 @@ export class DetectionEngine {
       }
 
       // CR-04: HMI Brute-Force Auth Failures
-      const cr04 = activeRules.find(r => r.code) === 'CR-04' && r.enabled);
+      const cr04 = activeRules.find(r => r.code === 'CR-04' && r.enabled);
       if (cr04 && t.authFailures >= cr04.thresholdValue) {
         assetCyberRisk = Math.max(assetCyberRisk, 75);
         events.push({
@@ -492,7 +496,7 @@ export class DetectionEngine {
       }
 
       // CR-05: High-frequency command injection
-      const cr05 = activeRules.find(r => r.code) === 'CR-05' && r.enabled);
+      const cr05 = activeRules.find(r => r.code === 'CR-05' && r.enabled);
       if (cr05 && t.unauthorizedCommands >= cr05.thresholdValue) {
         assetCyberRisk = Math.max(assetCyberRisk, 80);
         events.push({
@@ -516,7 +520,7 @@ export class DetectionEngine {
       }
 
       // CR-06: Unapproved MAC / IP on simulated Purdue L1
-      const cr06 = activeRules.find(r => r.code) === 'CR-06' && r.enabled);
+      const cr06 = activeRules.find(r => r.code === 'CR-06' && r.enabled);
       if (cr06 && (t.unapprovedSources ?? 0) >= cr06.thresholdValue) {
         assetCyberRisk = Math.max(assetCyberRisk, 90);
         events.push({
